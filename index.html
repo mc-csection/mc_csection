@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mc_csection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #fff0f5 0%, #fdf2f8 40%, #fce7f3 100%);
+    color: #5a3a4a;
+    overflow-x: hidden;
+    min-height: 100vh;
+    background-attachment: fixed;
+  }
+
+  /* Плавающие сердечки */
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .particle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #f9a8d4;
+    animation: floatSpin 25s infinite linear, floatUpDown 12s infinite ease-in-out;
+  }
+  .particle::before,
+  .particle::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #f9a8d4;
+    border-radius: 50%;
+  }
+  .particle::before { top: -6px; left: 0; }
+  .particle::after { top: 0; left: 6px; }
+
+  @keyframes floatSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes floatUpDown {
+    0%, 100% { margin-top: 0; opacity: 0.2; }
+    50% { margin-top: -120px; opacity: 0.8; }
+  }
+
+  /* Контент */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 120px 24px 80px;
+    text-align: center;
+  }
+
+  /* Обертка для аватарки */
+  .avatar-wrapper {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Сердечко для пульсации аватарки */
+  .heart-pulse {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+    mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+    -webkit-mask-size: 90%;
+    mask-size: 90%;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    background: rgba(249, 168, 212, 0.9);
+    animation: pulseHeart 2.5s infinite ease-out;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  @keyframes pulseHeart {
+    0% { transform: scale(0.9); opacity: 1; }
+    70% { opacity: 0.4; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+
+  /* Сама аватарка */
+  .avatar {
+    position: relative;
+    z-index: 1;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f9a8d4, #fbcfe8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 3px solid #ffffff;
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.2);
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  h1 {
+    margin-bottom: 48px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+
+  .name-container {
+    position: relative;
+    display: inline-block;
+    padding-right: 20px;
+    padding-left: 20px;
+    /* Резервируем высоту, чтобы страница не прыгала пока нет текста */
+    min-height: 1.1em; 
+  }
+
+  /* Текст никнейма */
+  .typed-text {
+    display: inline-block;
+    color: #ec4899;
+    font-family: 'Caveat', cursive;
+    font-size: clamp(3rem, 10vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    vertical-align: bottom;
+    white-space: pre; /* Чтобы пробелы сохранялись */
+  }
+
+  /* Курсор (черта) */
+  .cursor {
+    display: inline-block;
+    width: 3px;
+    height: 0.8em;
+    background-color: #ec4899;
+    vertical-align: bottom;
+    margin-bottom: 0.15em;
+    /* Мигание курсора */
+    animation: blink 0.8s step-end infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* Класс для остановки мигания, когда текст допечатан */
+  .cursor.stop {
+    animation: none;
+    opacity: 0; /* Курсор исчезает */
+  }
+
+  /* Сердечко на месте курсора */
+  .cursor-heart {
+    position: absolute;
+    right: -25px;
+    bottom: 10px;
+    width: 30px;
+    height: 30px;
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+    mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    background: #ec4899;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Анимация пульсации сердечка на месте курсора */
+  .cursor-heart.animate {
+    animation: cursorHeartPulse 3s forwards;
+  }
+
+  @keyframes cursorHeartPulse {
+    0% { transform: scale(0.5); opacity: 1; }
+    70% { opacity: 0.6; }
+    100% { transform: scale(2.5); opacity: 0; }
+  }
+
+  .links {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s 2.5s forwards;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: 1px solid #f9a8d4;
+    background: #ffffff;
+    color: #5a3a4a;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .btn:hover {
+    background: #ec4899;
+    border-color: #ec4899;
+    color: #ffffff;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(236, 72, 153, 0.3);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Блок "обо мне" */
+  .about {
+    margin-top: 100px;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #fbcfe8;
+    border-radius: 20px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s ease;
+    box-shadow: 0 10px 30px rgba(236, 72, 153, 0.05);
+  }
+  .about.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .about h2 {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+    color: #db2777;
+  }
+  .about p {
+    color: #8a6278;
+    line-height: 1.7;
+  }
+
+  /* Модальное окно (Попап) */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(3px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-content {
+    background: #ffffff;
+    padding: 32px 24px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 320px;
+    text-align: center;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  .modal-overlay.active .modal-content {
+    transform: scale(1);
+  }
+  .modal-content h3 {
+    color: #db2777;
+    margin-bottom: 16px;
+    font-size: 1.2rem;
+  }
+  .modal-content p {
+    color: #8a6278;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .modal-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #ec4899;
+    color: #ffffff;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s ease;
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .modal-btn:hover {
+    background: #db2777;
+  }
+  .close-btn {
+    margin-top: 12px;
+    background: transparent;
+    color: #b07a95;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <div class="avatar-wrapper">
+    <div class="heart-pulse"></div>
+    <div class="heart-pulse" style="animation-delay: 1.25s;"></div>
+    <div class="avatar">
+      <img src="https://avatars.mds.yandex.net/get-images-cbir/1991363/2xDAwvClS0MkK9A7VcarMQ9413/orig" alt="avatar">
+    </div>
+  </div>
+  
+  <h1>
+    <div class="name-container">
+      <!-- Текст изначально пустой, его заполнит JS -->
+      <span class="typed-text" id="typed-text"></span><span class="cursor" id="cursor"></span>
+      <div class="cursor-heart" id="cursor-heart"></div>
+    </div>
+  </h1>
+
+  <div class="links">
+    <button class="btn" data-modal="tg">Telegram</button>
+    <button class="btn" data-modal="mail">Почта</button>
+    <button class="btn" data-modal="db">DotaBuff</button>
+  </div>
+
+  <div class="about" id="about">
+    <h2>Обо мне</h2>
+    <p>Студент 4 курса. Играю в доту на 5 позиции. 3750 ммр. Любимые герои Grimstroke, Chen, Enchantress.</p>
+  </div>
+</div>
+
+<!-- Модальные окна -->
+<div class="modal-overlay" id="modal-tg">
+  <div class="modal-content">
+    <h3>Telegram</h3>
+    <p>Нажмите кнопку ниже, чтобы перейти в профиль.</p>
+    <a href="https://t.me/I_am2sexy4yourmind" target="_blank" class="modal-btn">Перейти</a>
+    <button class="close-btn">Отмена</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-mail">
+  <div class="modal-content">
+    <h3>Почта</h3>
+    <p>Нажмите кнопку ниже, чтобы открыть почтовый клиент.</p>
+    <a href="mailto:egor42132@gmail.com" class="modal-btn">Перейти</a>
+    <button class="close-btn">Отмена</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-db">
+  <div class="modal-content">
+    <h3>DotaBuff</h3>
+    <p>Нажмите кнопку ниже, чтобы открыть профиль в DotaBuff.</p>
+    <a href="https://ru.dotabuff.com/players/1030592171" target="_blank" class="modal-btn">Перейти</a>
+    <button class="close-btn">Отмена</button>
+  </div>
+</div>
+
+<script>
+  // 1. Генерация сердечек на фоне
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = Math.random() * 100 + '%';
+    p.style.animationDelay = `0s, ${Math.random() * 12}s`;
+    p.style.animationDuration = `${20 + Math.random() * 15}s, ${8 + Math.random() * 8}s`;
+    p.style.opacity = 0.2 + Math.random() * 0.6;
+    container.appendChild(p);
+  }
+
+  // 2. Появление блока при скролле
+  const about = document.getElementById('about');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.3 });
+  observer.observe(about);
+
+  // 3. Логика модальных окон
+  const btns = document.querySelectorAll('.btn[data-modal]');
+  const overlays = document.querySelectorAll('.modal-overlay');
+  const closeBtns = document.querySelectorAll('.close-btn');
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const targetId = 'modal-' + e.target.dataset.modal;
+      document.getElementById(targetId).classList.add('active');
+    });
+  });
+
+  closeBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.target.closest('.modal-overlay').classList.remove('active');
+    });
+  });
+
+  overlays.forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        overlay.classList.remove('active');
+      }
+    });
+  });
+
+  // 4. Печать с точной синхронизацией звука
+  let audioCtx = null;
+  
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  // Активация звука при первом клике
+  document.addEventListener('click', initAudio, { once: true });
+  document.addEventListener('touchstart', initAudio, { once: true });
+
+  function playClick() {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    // Звук клика
+    osc.type = 'triangle'; 
+    osc.frequency.setValueAtTime(150 + Math.random() * 50, audioCtx.currentTime); 
+    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+    
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.08);
+  }
+
+  const textToType = "mc_csection";
+  const typedTextElement = document.getElementById('typed-text');
+  const cursorElement = document.getElementById('cursor');
+  const heartElement = document.getElementById('cursor-heart');
+  
+  let currentIndex = 0;
+
+  // Запускаем печать через 1 секунду (как было в CSS)
+  setTimeout(() => {
+    const typeInterval = setInterval(() => {
+      if (currentIndex < textToType.length) {
+        // Добавляем букву
+        typedTextElement.textContent += textToType[currentIndex];
+        // Сразу же играем звук (синхронно)
+        playClick();
+        currentIndex++;
+      } else {
+        // Печать окончена
+        clearInterval(typeInterval);
+        
+        // Останавливаем мигание и скрываем курсор через 1 секунду
+        setTimeout(() => {
+          cursorElement.classList.add('stop');
+          
+          // Запускаем сердечко сразу же после исчезновения курсора
+          heartElement.classList.add('animate');
+        }, 1000);
+      }
+    }, 125); // 125мс на букву (2.5 секунды на весь текст)
+  }, 1000); 
+</script>
+</body>
+</html>
